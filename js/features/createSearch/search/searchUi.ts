@@ -48,7 +48,10 @@ export class SearchUi implements SearchUiInterface {
             return this;
         }
         else if ((items.length < 1 && this.currentValue.length > 0)) {
-            listContainer.innerHTML = `<li>${this.searchOptions.noResultsText ?? 'No items found.'}</li>`;
+            listContainer.innerHTML = '';
+            const noResultsItem = document.createElement('li');
+            noResultsItem.textContent = this.searchOptions.noResultsText ?? 'No items found.';
+            listContainer.appendChild(noResultsItem);
         } else {
             listContainer.innerHTML = '';
         }
@@ -75,7 +78,9 @@ export class SearchUi implements SearchUiInterface {
     private createListItem(item: PlaceObject): HTMLLIElement {
         const title = this.getTitleFromPlaceSchema(item);
         const li = document.createElement('li');
-        li.innerHTML = `<span>${title}</span>`;
+        const span = document.createElement('span');
+        span.textContent = title;
+        li.appendChild(span);
 
         return li;
     }
@@ -128,12 +133,15 @@ export class SearchUi implements SearchUiInterface {
 
         container.innerHTML = `
             <div class="openstreetmap__search-container">
-                <input type="text" placeholder="${this.searchOptions.placeholder ?? 'Search location...'}" />
+                <input type="text" />
                 <span class="openstreetmap__search-spinner" data-js-search-spinner="true"></span>
-                <span class="openstreetmap__search-reset" data-js-search-reset="true" role="button" aria-label="${this.searchOptions.resetButtonLabel ?? 'Reset search'}">&#10005;</span>
+                <span class="openstreetmap__search-reset" data-js-search-reset="true" role="button">&#10005;</span>
             </div>
             <ul></ul>
         `;
+
+        container.querySelector('input')?.setAttribute('placeholder', this.searchOptions.placeholder ?? 'Search location...');
+        container.querySelector('[data-js-search-reset]')?.setAttribute('aria-label', this.searchOptions.resetButtonLabel ?? 'Reset search');
 
         const controlContainer = (map.getAddable() as LeafletMap).getContainer()?.querySelector('.leaflet-control-container');
         controlContainer?.appendChild(container);
